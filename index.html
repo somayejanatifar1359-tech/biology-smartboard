@@ -1,0 +1,621 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f8f6">
+  <link rel="icon" href="data:,">
+  <title>زیست‌نگار | تختهٔ هوشمند زیست‌شناسی</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #203d35;
+      --muted: #71847c;
+      --green: #237c63;
+      --green-light: #e7f4ed;
+      --line: #dce8e1;
+      --paper: #fffefa;
+      --shadow: 0 12px 32px #24483c14;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #f2f6f3;
+      color: var(--ink);
+      font: 15px/1.6 Tahoma, Arial, sans-serif;
+    }
+
+    button, input, select { font: inherit; }
+    button {
+      min-height: 40px;
+      padding: 8px 13px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: white;
+      color: var(--ink);
+      cursor: pointer;
+      transition: background .15s, border-color .15s, transform .15s;
+    }
+    button:hover { border-color: #9dc9b2; background: #f7fbf8; }
+    button:active { transform: translateY(1px); }
+    button:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 3px solid #95d1b3;
+      outline-offset: 2px;
+    }
+    .primary { background: var(--green); color: white; border-color: var(--green); }
+    .primary:hover { background: #1b6c56; color: white; }
+    .quiet { background: transparent; }
+
+    .app { max-width: 1500px; margin: auto; padding: 18px; }
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 14px;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 46px;
+      height: 46px;
+      border-radius: 15px;
+      background: var(--green-light);
+      font-size: 25px;
+    }
+    h1 { margin: 0; font-size: 20px; }
+    .subtitle { color: var(--muted); font-size: 12px; }
+    .header-actions { display: flex; gap: 8px; }
+
+    .lesson {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      margin-bottom: 12px;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: var(--paper);
+      box-shadow: 0 3px 12px #24483c08;
+    }
+    .lesson label { color: var(--muted); font-size: 12px; }
+    .lesson input, .lesson select {
+      min-width: 0;
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: white;
+      color: var(--ink);
+    }
+    #topic { flex: 1; }
+    #grade { width: 150px; }
+    .save-state { margin-right: auto; color: var(--muted); font-size: 11px; }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 220px minmax(0, 1fr);
+      gap: 12px;
+      align-items: stretch;
+      min-height: min(72vh, 760px);
+    }
+    .library, .board-wrap {
+      border: 1px solid var(--line);
+      border-radius: 17px;
+      background: var(--paper);
+      box-shadow: var(--shadow);
+    }
+    .library { padding: 15px; }
+    .library h2 { margin: 0 0 3px; font-size: 15px; }
+    .library p { margin: 0 0 13px; color: var(--muted); font-size: 11px; }
+    .library button { display: flex; align-items: center; gap: 9px; width: 100%; margin-top: 8px; text-align: right; }
+    .library button span { font-size: 19px; }
+    .library .section-label {
+      margin: 18px 0 6px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: bold;
+    }
+    .tip {
+      margin-top: 16px;
+      padding: 10px;
+      border-radius: 11px;
+      background: #f1f7f2;
+      color: #527060;
+      font-size: 11px;
+    }
+
+    .board-wrap { display: flex; min-width: 0; flex-direction: column; overflow: hidden; }
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 56px;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--line);
+      overflow-x: auto;
+    }
+    .toolbar button { flex: none; min-height: 36px; padding: 6px 10px; font-size: 12px; }
+    .toolbar button.selected { background: var(--green-light); border-color: #a7d2b7; color: #17684f; }
+    .tool-spacer { flex: 1; min-width: 5px; }
+    .colors { display: flex; align-items: center; gap: 6px; flex: none; }
+    .color {
+      width: 23px;
+      height: 23px;
+      min-height: 23px;
+      padding: 0;
+      border: 2px solid white;
+      border-radius: 50%;
+      box-shadow: 0 0 0 1px #b9c9bf;
+    }
+    .color.selected { box-shadow: 0 0 0 2px var(--green); }
+    #brush-size { width: 75px; accent-color: var(--green); }
+    .board {
+      position: relative;
+      flex: 1;
+      min-height: 460px;
+      overflow: hidden;
+      background-color: #fff;
+      background-image: radial-gradient(#dbe8df 1px, transparent 1px);
+      background-size: 22px 22px;
+      touch-action: none;
+    }
+    #ink {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+    .board-title {
+      position: absolute;
+      top: 17px;
+      right: 20px;
+      z-index: 1;
+      max-width: calc(100% - 40px);
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: #ffffffd9;
+      color: #477363;
+      font-size: 13px;
+      pointer-events: none;
+    }
+    .objects { position: absolute; inset: 0; pointer-events: none; }
+    .object {
+      position: absolute;
+      z-index: 2;
+      min-width: 145px;
+      max-width: min(270px, 70vw);
+      padding: 12px;
+      border: 1px solid #e6dfb9;
+      border-radius: 12px;
+      background: #fff9d9;
+      box-shadow: 0 5px 15px #293e3320;
+      color: #384b42;
+      cursor: move;
+      pointer-events: auto;
+      touch-action: none;
+      user-select: none;
+    }
+    .object.note { min-height: 80px; white-space: pre-wrap; }
+    .object.diagram { background: white; border-color: var(--line); cursor: move; }
+    .object h3 { margin: 0 0 6px; color: #29674f; font-size: 14px; }
+    .object p { margin: 0; font-size: 12px; }
+    .object svg { display: block; width: 100%; height: auto; max-height: 150px; }
+    .object .remove {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      width: 26px;
+      min-height: 26px;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: #f4f6f4;
+      color: #7b8880;
+      font-size: 15px;
+    }
+    .object textarea {
+      display: block;
+      width: 100%;
+      min-height: 54px;
+      resize: vertical;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      user-select: text;
+    }
+    .board-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 11px;
+    }
+    .board-footer strong { color: var(--green); font-weight: normal; }
+    .toast {
+      position: fixed;
+      z-index: 10;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 8px 14px;
+      border-radius: 10px;
+      background: #203d35;
+      color: white;
+      font-size: 12px;
+      opacity: 0;
+      transition: opacity .2s;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; }
+
+    @media (max-width: 760px) {
+      .app { padding: 10px; }
+      .header { align-items: flex-start; }
+      .header-actions .label { display: none; }
+      .workspace { grid-template-columns: 1fr; min-height: 0; }
+      .library { order: 2; }
+      .library-buttons { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+      .library button { margin: 0; }
+      .library .section-label, .library .tip { display: none; }
+      .board-wrap { min-height: 64vh; }
+      .board { min-height: 55vh; }
+      .lesson { flex-wrap: wrap; gap: 7px; padding: 10px; }
+      #topic { flex-basis: calc(100% - 80px); }
+      #grade { flex: 1; }
+      .save-state { margin-right: 0; }
+      .toolbar { gap: 5px; }
+    }
+    @media print {
+      body { background: white; }
+      .app { max-width: none; padding: 0; }
+      .header-actions, .library, .toolbar, .board-footer, .lesson { display: none !important; }
+      .header { margin: 0 0 8px; }
+      .workspace { display: block; min-height: 0; }
+      .board-wrap { height: 94vh; border: 1px solid #aaa; box-shadow: none; }
+      .board { min-height: 0; }
+      .object .remove { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">🧬</div>
+        <div>
+          <h1>زیست‌نگار</h1>
+          <div class="subtitle">تختهٔ تعاملی برای کلاس زیست‌شناسی</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="fullscreen" class="quiet" title="نمایش تمام‌صفحه">⛶ <span class="label">تمام‌صفحه</span></button>
+        <button id="print" class="primary">چاپ / ذخیرهٔ PDF</button>
+      </div>
+    </header>
+
+    <section class="lesson" aria-label="مشخصات درس">
+      <label for="grade">پایه</label>
+      <select id="grade">
+        <option>دهم</option><option>یازدهم</option><option>دوازدهم</option>
+      </select>
+      <label for="topic">موضوع درس</label>
+      <input id="topic" type="text" maxlength="70" value="زیست‌شناسی">
+      <span class="save-state" id="save-state" role="status">ذخیرهٔ خودکار فعال است</span>
+    </section>
+
+    <section class="workspace">
+      <aside class="library" aria-label="ابزارهای آموزشی">
+        <h2>افزودن به تخته</h2>
+        <p>محتوا را انتخاب کنید و روی تخته جابه‌جا کنید.</p>
+        <div class="library-buttons">
+          <button data-add="note"><span>🗒️</span> یادداشت کلاسی</button>
+          <button data-add="cell"><span>🔬</span> یاخته</button>
+          <button data-add="dna"><span>🧬</span> ساختار DNA</button>
+          <button data-add="chain"><span>🌿</span> زنجیرهٔ غذایی</button>
+        </div>
+        <div class="section-label">پیشنهاد فعالیت</div>
+        <div class="tip">یک تصویر یا طرح اضافه کنید، از دانش‌آموزان بخواهید اجزا را نام‌گذاری کنند و پاسخ‌ها را با قلم روی تخته بنویسند.</div>
+      </aside>
+
+      <section class="board-wrap" aria-label="تختهٔ درس">
+        <div class="toolbar" role="toolbar" aria-label="ابزارهای تخته">
+          <button id="pen" class="selected" aria-pressed="true">✏️ قلم</button>
+          <button id="eraser" aria-pressed="false">🧽 پاک‌کن</button>
+          <div class="colors" aria-label="رنگ قلم">
+            <button class="color selected" data-color="#203d35" style="background:#203d35" aria-label="سبز تیره"></button>
+            <button class="color" data-color="#d34d55" style="background:#d34d55" aria-label="قرمز"></button>
+            <button class="color" data-color="#3679c5" style="background:#3679c5" aria-label="آبی"></button>
+            <button class="color" data-color="#d68b21" style="background:#d68b21" aria-label="نارنجی"></button>
+          </div>
+          <input id="brush-size" type="range" min="2" max="14" value="4" aria-label="ضخامت قلم">
+          <span class="tool-spacer"></span>
+          <button id="undo" title="برگرداندن آخرین تغییر">↶ بازگشت</button>
+          <button id="clear" title="پاک‌کردن تخته">پاک‌کردن</button>
+        </div>
+        <div id="board" class="board">
+          <div class="board-title" id="board-title">زیست‌شناسی</div>
+          <canvas id="ink" aria-label="فضای ترسیم تخته"></canvas>
+          <div id="objects" class="objects"></div>
+        </div>
+        <div class="board-footer">
+          <span>با ماوس، قلم نوری یا لمس روی تخته بنویسید.</span>
+          <span><strong>یادآوری:</strong> اطلاعات این تخته روی همین دستگاه ذخیره می‌شود.</span>
+        </div>
+      </section>
+    </section>
+  </main>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = "zist-negar-board-v1";
+      const board = document.querySelector("#board");
+      const canvas = document.querySelector("#ink");
+      const ctx = canvas.getContext("2d");
+      const objectsLayer = document.querySelector("#objects");
+      const topicInput = document.querySelector("#topic");
+      const gradeInput = document.querySelector("#grade");
+      const toast = document.querySelector("#toast");
+      let state = { topic: "زیست‌شناسی", grade: "دهم", strokes: [], objects: [] };
+      let mode = "pen";
+      let color = "#203d35";
+      let drawing = null;
+      let history = [];
+      let toastTimer;
+
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+        if (saved && Array.isArray(saved.strokes) && Array.isArray(saved.objects)) state = { ...state, ...saved };
+      } catch (error) {
+        console.error("Could not restore the saved board.", error);
+        document.querySelector("#save-state").textContent = "تختهٔ قبلی خوانده نشد";
+      }
+
+      topicInput.value = state.topic;
+      gradeInput.value = state.grade;
+      document.querySelector("#board-title").textContent = state.topic || "زیست‌شناسی";
+
+      function notify(message) {
+        toast.textContent = message;
+        toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove("show"), 1900);
+      }
+
+      function save() {
+        state.topic = topicInput.value.trim() || "زیست‌شناسی";
+        state.grade = gradeInput.value;
+        document.querySelector("#board-title").textContent = state.topic;
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          document.querySelector("#save-state").textContent = "ذخیره شد";
+        } catch {
+          document.querySelector("#save-state").textContent = "ذخیره‌سازی در دسترس نیست";
+        }
+      }
+
+      function remember() {
+        history.push(JSON.stringify(state));
+        if (history.length > 40) history.shift();
+      }
+
+      function drawStrokes() {
+        const ratio = window.devicePixelRatio || 1;
+        const width = board.clientWidth;
+        const height = board.clientHeight;
+        canvas.width = Math.round(width * ratio);
+        canvas.height = Math.round(height * ratio);
+        ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+        ctx.clearRect(0, 0, width, height);
+        for (const stroke of state.strokes) {
+          if (!stroke.points.length) continue;
+          ctx.globalCompositeOperation = stroke.erase ? "destination-out" : "source-over";
+          ctx.strokeStyle = stroke.color;
+          ctx.lineWidth = stroke.size;
+          ctx.lineCap = "round";
+          ctx.lineJoin = "round";
+          ctx.beginPath();
+          ctx.moveTo(stroke.points[0][0] * width, stroke.points[0][1] * height);
+          for (let i = 1; i < stroke.points.length; i++) {
+            ctx.lineTo(stroke.points[i][0] * width, stroke.points[i][1] * height);
+          }
+          if (stroke.points.length === 1) {
+            ctx.lineTo(stroke.points[0][0] * width + .1, stroke.points[0][1] * height + .1);
+          }
+          ctx.stroke();
+        }
+        ctx.globalCompositeOperation = "source-over";
+      }
+
+      const diagrams = {
+        cell: {
+          title: "یاختهٔ جانوری",
+          svg: '<svg viewBox="0 0 230 130" role="img" aria-label="طرح سادهٔ یاخته"><ellipse cx="112" cy="65" rx="91" ry="48" fill="#eaf7ed" stroke="#438767" stroke-width="3"/><circle cx="105" cy="63" r="20" fill="#d9d4fa" stroke="#7866b7" stroke-width="2"/><circle cx="157" cy="53" r="9" fill="#f3d9a8"/><path d="M56 59c10-15 19-13 25 0s-3 19-13 15-12-8-12-15Zm100 27c10-12 21-8 23 2s-6 14-17 11-11-8-6-13Z" fill="#d7ecdf" stroke="#67a17b" stroke-width="2"/><text x="105" y="67" text-anchor="middle" font-size="10" fill="#453e69">هسته</text></svg>',
+          caption: "اجزا را روی شکل نام‌گذاری کنید."
+        },
+        dna: {
+          title: "ساختار DNA",
+          svg: '<svg viewBox="0 0 230 140" role="img" aria-label="طرح سادهٔ مارپیچ DNA"><path d="M58 12C185 40 48 98 174 128M174 12C48 40 185 98 58 128" fill="none" stroke="#438767" stroke-width="5" stroke-linecap="round"/><g stroke="#c98245" stroke-width="3"><path d="M78 20l77 0M97 39l43 0M82 58l67 0M77 79l77 0M98 98l44 0M78 119l77 0"/></g><circle cx="78" cy="20" r="4" fill="#725bb5"/><circle cx="155" cy="20" r="4" fill="#d96067"/></svg>',
+          caption: "جفت‌بازها و ستون قندـفسفات را مشخص کنید."
+        },
+        chain: {
+          title: "زنجیرهٔ غذایی",
+          svg: '<svg viewBox="0 0 240 105" role="img" aria-label="نمونهٔ زنجیرهٔ غذایی"><g font-size="12" text-anchor="middle"><rect x="4" y="27" width="61" height="48" rx="12" fill="#e9f4dc"/><text x="34" y="56">گیاه</text><rect x="89" y="27" width="61" height="48" rx="12" fill="#fff1d2"/><text x="119" y="56">گیاه‌خوار</text><rect x="174" y="27" width="61" height="48" rx="12" fill="#f9e3e3"/><text x="204" y="56">شکارچی</text></g><g stroke="#527b63" stroke-width="2" fill="none"><path d="M66 51h18m-6-6 6 6-6 6M151 51h18m-6-6 6 6-6 6"/></g></svg>',
+          caption: "جهت انتقال انرژی را با پیکان نشان دهید."
+        }
+      };
+
+      function renderObjects() {
+        objectsLayer.replaceChildren();
+        for (const item of state.objects) {
+          const el = document.createElement("article");
+          el.className = `object ${item.kind === "note" ? "note" : "diagram"}`;
+          el.style.left = `${item.x * 100}%`;
+          el.style.top = `${item.y * 100}%`;
+          el.dataset.id = item.id;
+
+          const remove = document.createElement("button");
+          remove.className = "remove";
+          remove.type = "button";
+          remove.textContent = "×";
+          remove.setAttribute("aria-label", "حذف از تخته");
+          remove.addEventListener("pointerdown", event => event.stopPropagation());
+          remove.addEventListener("click", event => {
+            event.stopPropagation();
+            remember();
+            state.objects = state.objects.filter(object => object.id !== item.id);
+            renderObjects();
+            save();
+          });
+          el.append(remove);
+
+          if (item.kind === "note") {
+            const text = document.createElement("textarea");
+            text.setAttribute("aria-label", "متن یادداشت");
+            text.value = item.text;
+            text.addEventListener("pointerdown", event => event.stopPropagation());
+            text.addEventListener("input", () => { item.text = text.value; save(); });
+            el.append(text);
+          } else {
+            const template = diagrams[item.kind];
+            const heading = document.createElement("h3");
+            heading.textContent = template.title;
+            const figure = document.createElement("div");
+            figure.innerHTML = template.svg;
+            const caption = document.createElement("p");
+            caption.textContent = template.caption;
+            el.append(heading, figure, caption);
+          }
+
+          el.addEventListener("pointerdown", startDragging);
+          objectsLayer.append(el);
+        }
+      }
+
+      function addObject(kind) {
+        remember();
+        const item = { id: crypto.randomUUID(), kind, x: .52, y: .32 };
+        if (kind === "note") item.text = "نکته یا پرسش کلاسی را بنویسید…";
+        state.objects.push(item);
+        renderObjects();
+        save();
+      }
+
+      function startDragging(event) {
+        if (event.target.closest(".remove, textarea")) return;
+        const el = event.currentTarget;
+        const item = state.objects.find(object => object.id === el.dataset.id);
+        if (!item) return;
+        event.preventDefault();
+        remember();
+        const startX = event.clientX;
+        const startY = event.clientY;
+        const initialX = item.x;
+        const initialY = item.y;
+        const rect = board.getBoundingClientRect();
+        el.setPointerCapture(event.pointerId);
+        const move = moveEvent => {
+          item.x = Math.min(.94, Math.max(0, initialX + (moveEvent.clientX - startX) / rect.width));
+          item.y = Math.min(.92, Math.max(0, initialY + (moveEvent.clientY - startY) / rect.height));
+          el.style.left = `${item.x * 100}%`;
+          el.style.top = `${item.y * 100}%`;
+        };
+        const end = () => {
+          el.removeEventListener("pointermove", move);
+          el.removeEventListener("pointerup", end);
+          el.removeEventListener("pointercancel", end);
+          save();
+        };
+        el.addEventListener("pointermove", move);
+        el.addEventListener("pointerup", end);
+        el.addEventListener("pointercancel", end);
+      }
+
+      canvas.addEventListener("pointerdown", event => {
+        if (mode !== "pen" && mode !== "erase") return;
+        event.preventDefault();
+        remember();
+        const rect = canvas.getBoundingClientRect();
+        const point = [(event.clientX - rect.left) / rect.width, (event.clientY - rect.top) / rect.height];
+        drawing = { erase: mode === "erase", color, size: Number(document.querySelector("#brush-size").value), points: [point] };
+        state.strokes.push(drawing);
+        canvas.setPointerCapture(event.pointerId);
+        drawStrokes();
+      });
+      canvas.addEventListener("pointermove", event => {
+        if (!drawing) return;
+        const rect = canvas.getBoundingClientRect();
+        drawing.points.push([(event.clientX - rect.left) / rect.width, (event.clientY - rect.top) / rect.height]);
+        drawStrokes();
+      });
+      const finishDrawing = () => {
+        if (!drawing) return;
+        drawing = null;
+        save();
+      };
+      canvas.addEventListener("pointerup", finishDrawing);
+      canvas.addEventListener("pointercancel", finishDrawing);
+
+      function setMode(nextMode) {
+        mode = nextMode;
+        document.querySelector("#pen").classList.toggle("selected", mode === "pen");
+        document.querySelector("#eraser").classList.toggle("selected", mode === "erase");
+        document.querySelector("#pen").setAttribute("aria-pressed", String(mode === "pen"));
+        document.querySelector("#eraser").setAttribute("aria-pressed", String(mode === "erase"));
+        canvas.style.cursor = mode === "erase" ? "cell" : "crosshair";
+      }
+      document.querySelector("#pen").addEventListener("click", () => setMode("pen"));
+      document.querySelector("#eraser").addEventListener("click", () => setMode("erase"));
+      document.querySelectorAll(".color").forEach(button => button.addEventListener("click", () => {
+        color = button.dataset.color;
+        document.querySelectorAll(".color").forEach(option => option.classList.toggle("selected", option === button));
+        setMode("pen");
+      }));
+      document.querySelectorAll("[data-add]").forEach(button => button.addEventListener("click", () => addObject(button.dataset.add)));
+
+      document.querySelector("#undo").addEventListener("click", () => {
+        if (!history.length) return notify("چیزی برای بازگرداندن نیست.");
+        state = JSON.parse(history.pop());
+        topicInput.value = state.topic;
+        gradeInput.value = state.grade;
+        renderObjects();
+        drawStrokes();
+        save();
+      });
+      document.querySelector("#clear").addEventListener("click", () => {
+        if (!state.strokes.length && !state.objects.length) return notify("تخته از قبل خالی است.");
+        if (!confirm("همهٔ نوشته‌ها و محتواهای تخته پاک شوند؟")) return;
+        remember();
+        state.strokes = [];
+        state.objects = [];
+        renderObjects();
+        drawStrokes();
+        save();
+      });
+      topicInput.addEventListener("input", save);
+      gradeInput.addEventListener("change", save);
+      document.querySelector("#print").addEventListener("click", () => window.print());
+      document.querySelector("#fullscreen").addEventListener("click", async () => {
+        try {
+          if (document.fullscreenElement) await document.exitFullscreen();
+          else await document.documentElement.requestFullscreen();
+        } catch {
+          notify("نمایش تمام‌صفحه در این مرورگر پشتیبانی نمی‌شود.");
+        }
+      });
+
+      renderObjects();
+      drawStrokes();
+      new ResizeObserver(drawStrokes).observe(board);
+    })();
+  </script>
+</body>
+</html>
